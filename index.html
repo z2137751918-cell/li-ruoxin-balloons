@@ -25,10 +25,12 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       background: #0b0d24;
       font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif;
       color: #fff;
       touch-action: manipulation;
+      -webkit-touch-callout: none;
     }
 
     .scene {
@@ -99,12 +101,12 @@
     }
 
     #skyCanvas { z-index: 1; pointer-events: none; }
-    #gameCanvas { z-index: 2; cursor: pointer; }
+    #gameCanvas { z-index: 2; cursor: pointer; touch-action: none; }
 
     /* 顶部标题（观赏 / 开场时显示） */
     .hero-text {
       position: absolute;
-      top: clamp(24px, 6vh, 58px);
+      top: calc(clamp(24px, 6vh, 58px) + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 5;
@@ -159,7 +161,7 @@
     /* 游戏顶部 HUD */
     .hud {
       position: absolute;
-      top: clamp(14px, 2.5vh, 24px);
+      top: calc(clamp(14px, 2.5vh, 24px) + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
       z-index: 8;
@@ -1306,8 +1308,26 @@
       function ensureAudio() {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!audioCtx && AC) audioCtx = new AC();
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
       }
+
+      // iPhone 微信 / Safari 首次轻触即解锁音频上下文
+      function unlockIOSAudio() {
+        ensureAudio();
+        if (audioCtx) {
+          const buf = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          try { src.start(0); } catch (_) {}
+        }
+        document.removeEventListener('touchstart', unlockIOSAudio, true);
+        document.removeEventListener('mousedown', unlockIOSAudio, true);
+      }
+      document.addEventListener('touchstart', unlockIOSAudio, true);
+      document.addEventListener('mousedown', unlockIOSAudio, true);
 
       function playChime(freq, volume = 0.08, duration = 1.2) {
         if (!audioCtx || !freq) return;
