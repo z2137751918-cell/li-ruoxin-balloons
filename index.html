@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:title" content="致李若欣 · 浪漫气球小游戏" />
+  <meta property="og:description" content="点开进入浪漫星空，为仰望气球的李若欣收集漫天心动与烟花 ♡" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='50' font-size='48'>🎈</text></svg>" />
+  <title>致李若欣 · 浪漫气球小游戏</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0b0d24;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif;
+      color: #fff;
+      touch-action: manipulation;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 88%, rgba(255, 166, 189, 0.34) 0%, rgba(214, 114, 166, 0.18) 38%, transparent 72%),
+        radial-gradient(ellipse 70% 45% at 22% 28%, rgba(126, 98, 214, 0.28) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 45% at 80% 22%, rgba(238, 128, 174, 0.22) 0%, transparent 65%),
+        linear-gradient(180deg, #090b22 0%, #15143b 30%, #2d1e54 58%, #633368 79%, #b85c82 93%, #e8969e 100%);
+    }
+
+    .moon-glow {
+      position: absolute;
+      top: 8%;
+      right: 11%;
+      width: clamp(60px, 10vw, 112px);
+      height: clamp(60px, 10vw, 112px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 38%, #fffdf5 0%, #ffeec9 45%, rgba(255, 224, 180, 0.25) 72%, transparent 100%);
+      box-shadow:
+        0 0 40px rgba(255, 232, 188, 0.55),
+        0 0 95px rgba(255, 188, 206, 0.35),
+        0 0 180px rgba(216, 146, 255, 0.22);
+      opacity: 0.92;
+      pointer-events: none;
+      animation: moonPulse 6s ease-in-out infinite;
+    }
+
+    @keyframes moonPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    .cloud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(42px);
+      opacity: 0.24;
+      background: radial-gradient(circle, rgba(255, 198, 218, 0.7), rgba(164, 114, 214, 0.15) 65%, transparent 100%);
+      animation: cloudDrift 28s ease-in-out infinite alternate;
+    }
+
+    .cloud.c1 { width: 46vw; height: 18vh; left: -10vw; bottom: 20vh; animation-duration: 32s; }
+    .cloud.c2 { width: 52vw; height: 22vh; right: -12vw; bottom: 28vh; animation-duration: 38s; animation-delay: -10s; }
+    .cloud.c3 { width: 38vw; height: 15vh; left: 28vw; bottom: 38vh; opacity: 0.18; animation-duration: 26s; animation-delay: -6s; }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(-3vw) translateY(0); }
+      100% { transform: translateX(4vw) translateY(-1.5vh); }
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #skyCanvas { z-index: 1; pointer-events: none; }
+    #gameCanvas { z-index: 2; cursor: pointer; }
+
+    /* 顶部标题（观赏 / 开场时显示） */
+    .hero-text {
+      position: absolute;
+      top: clamp(24px, 6vh, 58px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      text-align: center;
+      width: min(90vw, 560px);
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .hero-text.compact {
+      opacity: 0;
+      transform: translate(-50%, -24px) scale(0.95);
+    }
+
+    .eyebrow {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: clamp(10px, 2.4vw, 12px);
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 236, 0.78);
+      margin-bottom: 8px;
+    }
+
+    .girl-name {
+      font-size: clamp(34px, 8.2vw, 56px);
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      line-height: 1.25;
+      background: linear-gradient(180deg, #ffffff 0%, #ffe7f0 55%, #ffd2b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 22px rgba(255, 148, 194, 0.55));
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      font-size: clamp(13px, 3.2vw, 16px);
+      letter-spacing: 0.14em;
+      color: rgba(255, 240, 246, 0.88);
+      text-shadow: 0 2px 14px rgba(32, 12, 52, 0.65);
+      line-height: 1.7;
+    }
+
+    .divider {
+      width: 68px;
+      height: 1px;
+      margin: 12px auto 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 214, 228, 0.85), transparent);
+    }
+
+    /* 游戏顶部 HUD */
+    .hud {
+      position: absolute;
+      top: clamp(14px, 2.5vh, 24px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 8;
+      width: min(94vw, 560px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+
+    .hud.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(22, 12, 46, 0.54);
+      border: 1px solid rgba(255, 214, 232, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 13px;
+      color: #fff2f7;
+      box-shadow: 0 6px 20px rgba(10, 4, 24, 0.28);
+    }
+
+    .hud-pill strong {
+      font-size: 15px;
+      color: #ffd6a6;
+      font-weight: 600;
+    }
+
+    .hud-pill.combo {
+      background: linear-gradient(135deg, rgba(255, 118, 174, 0.45), rgba(180, 108, 235, 0.42));
+      border-color: rgba(255, 220, 236, 0.5);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .hud-pill.combo.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 心动进度条 */
+    .love-bar-wrap {
+      background: rgba(22, 12, 46, 0.5);
+      border: 1px solid rgba(255, 214, 232, 0.26);
+      border-radius: 999px;
+      padding: 5px 10px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .love-label {
+      font-size: 12px;
+      color: rgba(255, 230, 240, 0.9);
+      white-space: nowrap;
+      letter-spacing: 0.06em;
+    }
+
+    .love-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .love-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff8ab8, #ffd09e, #ff9ed2);
+      box-shadow: 0 0 12px rgba(255, 162, 206, 0.85);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .love-pct {
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffe2b8;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* 前景山坡与仰望气球的女孩——李若欣 */
+    .foreground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .foreground svg {
+      width: 100%;
+      height: auto;
+      max-height: 54vh;
+      min-height: 290px;
+      display: block;
+      overflow: visible;
+    }
+
+    .hair-sway { transform-box: fill-box; transform-origin: 65% 8%; animation: hairWind 4.6s ease-in-out infinite; }
+    .hair-sway-2 { transform-box: fill-box; transform-origin: 55% 8%; animation: hairWind 5.4s ease-in-out infinite reverse; }
+    .dress-sway { transform-box: fill-box; transform-origin: 50% 0%; animation: dressWind 5.2s ease-in-out infinite; }
+    .girl-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: gentleBreathe 5.8s ease-in-out infinite; }
+    .held-balloon { transform-box: fill-box; transform-origin: 0% 100%; animation: heldFloat 4.4s ease-in-out infinite; }
+    .grass-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: grassWind 4s ease-in-out infinite; }
+
+    @keyframes hairWind {
+      0%, 100% { transform: rotate(0deg) skewX(0deg); }
+      50% { transform: rotate(2.6deg) skewX(-2deg); }
+    }
+    @keyframes dressWind {
+      0%, 100% { transform: skewX(0deg); }
+      50% { transform: skewX(-1.8deg); }
+    }
+    @keyframes gentleBreathe {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes heldFloat {
+      0%, 100% { transform: translate(0, 0) rotate(-1.5deg); }
+      50% { transform: translate(4px, -7px) rotate(2.2deg); }
+    }
+    @keyframes grassWind {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    /* 女孩身边名牌 */
+    .name-tag {
+      position: absolute;
+      bottom: calc(clamp(64px, 9.5vh, 90px) + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(25, 14, 48, 0.42);
+      border: 1px solid rgba(255, 208, 226, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: rgba(255, 232, 240, 0.92);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+
+    .name-tag .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff9ec4;
+      box-shadow: 0 0 10px #ff9ec4;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.45); opacity: 1; }
+    }
+
+    /* 底部按钮栏 */
+    .controls {
+      position: absolute;
+      bottom: calc(clamp(14px, 2.8vh, 26px) + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 218, 234, 0.36);
+      background: rgba(30, 16, 56, 0.52);
+      color: #fff2f7;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 6px 22px rgba(10, 4, 24, 0.34);
+    }
+
+    .btn:hover {
+      background: rgba(255, 148, 192, 0.3);
+      box-shadow: 0 6px 26px rgba(255, 134, 186, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(255, 122, 174, 0.78), rgba(186, 114, 236, 0.74));
+      border-color: rgba(255, 228, 240, 0.68);
+      font-weight: 500;
+      animation: btnGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes btnGlow {
+      0%, 100% { box-shadow: 0 6px 22px rgba(255, 128, 184, 0.35); }
+      50% { box-shadow: 0 6px 28px rgba(255, 152, 204, 0.68); }
+    }
+
+    /* 浪漫弹窗（开始提示 & 结算告白卡） */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(10, 6, 24, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(92vw, 390px);
+      padding: 26px 22px 22px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(46, 24, 78, 0.88), rgba(24, 14, 48, 0.92));
+      border: 1px solid rgba(255, 212, 232, 0.34);
+      box-shadow: 0 18px 60px rgba(8, 3, 20, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      text-align: center;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 160, 204, 0.2);
+      border: 1px solid rgba(255, 198, 224, 0.36);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: #ffd8ea;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      background: linear-gradient(180deg, #fff, #ffdbe8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: rgba(255, 236, 244, 0.86);
+      margin-bottom: 16px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+
+    .rule-item {
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 214, 232, 0.14);
+      font-size: 12px;
+      color: rgba(255, 236, 244, 0.9);
+      line-height: 1.45;
+    }
+
+    .rule-item b {
+      color: #ffd6a6;
+      font-weight: 600;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+
+    .stat-box {
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 214, 232, 0.16);
+    }
+
+    .stat-box .val {
+      font-size: 20px;
+      font-weight: 600;
+      color: #ffd8a8;
+      display: block;
+    }
+
+    .stat-box .lbl {
+      font-size: 11px;
+      color: rgba(255, 224, 238, 0.72);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* 飘字特效（得分 & 浪漫祝福） */
+    .floating-pop {
+      position: absolute;
+      z-index: 7;
+      pointer-events: none;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #fff6fa;
+      text-shadow: 0 0 12px rgba(255, 138, 190, 0.9), 0 2px 6px rgba(18, 6, 36, 0.6);
+      white-space: nowrap;
+      animation: popRise 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .floating-pop.wish {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      animation-duration: 2.5s;
+    }
+
+    .floating-pop.warn {
+      color: #c9d8ff;
+      text-shadow: 0 0 12px rgba(120, 150, 255, 0.85);
+    }
+
+    @keyframes popRise {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.82); }
+      20% { opacity: 1; transform: translate(-50%, -14px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -76px) scale(1); }
+    }
+
+    @media (max-width: 520px) {
+      .foreground svg { min-height: 270px; }
+      .btn { padding: 8px 13px; font-size: 12px; }
+      .hud-pill { padding: 6px 10px; font-size: 12px; }
+      .hud-pill strong { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="moon-glow"></div>
+
+    <div class="cloud-layer">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="cloud c3"></div>
+    </div>
+
+    <canvas id="skyCanvas"></canvas>
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 顶部浪漫标题 -->
+    <header class="hero-text" id="heroText">
+      <div class="eyebrow">ROMANTIC BALLOON · MINI GAME</div>
+      <h1 class="girl-name">李若欣</h1>
+      <p class="subtitle">漫天星河与浪漫气球，都为你缓缓升起</p>
+      <div class="divider"></div>
+    </header>
+
+    <!-- 游戏进行中 HUD -->
+    <div class="hud" id="gameHud">
+      <div class="hud-row">
+        <div class="hud-pill">⏳ 剩余 <strong id="timeVal">45</strong>s</div>
+        <div class="hud-pill combo" id="comboPill">✨ 连击 <strong id="comboVal">x2</strong></div>
+        <div class="hud-pill">🎈 心动 <strong id="scoreVal">0</strong></div>
+      </div>
+      <div class="love-bar-wrap">
+        <span class="love-label">💖 李若欣的心动值</span>
+        <div class="love-track"><div class="love-fill" id="loveFill"></div></div>
+        <span class="love-pct" id="lovePct">0%</span>
+      </div>
+    </div>
+
+    <!-- 前景：仰望漫天气球的女孩——李若欣 -->
+    <div class="foreground" aria-label="抬头凝望浪漫气球的女孩李若欣">
+      <svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c2254" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#170d2b" stop-opacity="0.96" />
+          </linearGradient>
+          <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#28143e" />
+            <stop offset="45%" stop-color="#140a26" />
+            <stop offset="100%" stop-color="#090514" />
+          </linearGradient>
+          <linearGradient id="dressGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#482962" />
+            <stop offset="45%" stop-color="#27143c" />
+            <stop offset="100%" stop-color="#120820" />
+          </linearGradient>
+          <linearGradient id="hairGrad" x1="0.3" y1="0" x2="0.7" y2="1">
+            <stop offset="0%" stop-color="#321b47" />
+            <stop offset="55%" stop-color="#190d2a" />
+            <stop offset="100%" stop-color="#0f071c" />
+          </linearGradient>
+          <linearGradient id="rimLight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffd9e8" stop-opacity="0.95" />
+            <stop offset="55%" stop-color="#ff9ec8" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#ffb8d4" stop-opacity="0.1" />
+          </linearGradient>
+          <radialGradient id="girlAura" cx="50%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#ff9ec8" stop-opacity="0.38" />
+            <stop offset="55%" stop-color="#c97be8" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#ff9ec8" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="heartBalloonGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fff4f9" />
+            <stop offset="32%" stop-color="#ff9ec8" />
+            <stop offset="78%" stop-color="#eb5e98" />
+            <stop offset="100%" stop-color="#b23572" />
+          </radialGradient>
+          <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="8" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path d="M0,365 Q210,305 440,342 T920,322 T1200,350 L1200,460 L0,460 Z" fill="url(#hillBack)" />
+
+        <g opacity="0.55">
+          <circle cx="155" cy="348" r="2.2" fill="#ffd9a8" />
+          <circle cx="178" cy="353" r="1.5" fill="#ffb8d4" />
+          <circle cx="242" cy="336" r="1.8" fill="#ffe7c2" />
+          <circle cx="910" cy="332" r="2.2" fill="#ffd9a8" />
+          <circle cx="945" cy="340" r="1.6" fill="#ffb8d4" />
+          <circle cx="1028" cy="346" r="2" fill="#ffe7c2" />
+        </g>
+
+        <ellipse id="girlAuraEl" cx="600" cy="238" rx="165" ry="150" fill="url(#girlAura)" />
+
+        <path d="M0,395 Q320,336 600,340 T1200,392 L1200,460 L0,460 Z" fill="url(#hillFront)" />
+        <path d="M0,395 Q320,336 600,340 T1200,392" fill="none" stroke="rgba(255, 190, 218, 0.34)" stroke-width="2" />
+
+        <g stroke="#1b0d2e" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.9">
+          <path class="grass-sway" d="M465,358 Q458,334 448,322" />
+          <path class="grass-sway" d="M475,356 Q478,336 485,326" />
+          <path class="grass-sway" d="M725,358 Q734,335 744,324" />
+          <path class="grass-sway" d="M712,356 Q710,338 702,328" />
+          <path class="grass-sway" d="M340,368 Q332,344 322,334" />
+          <path class="grass-sway" d="M862,368 Q872,346 882,336" />
+        </g>
+        <g fill="#ffb6d5" opacity="0.72">
+          <circle cx="448" cy="322" r="2.6" />
+          <circle cx="485" cy="326" r="2.1" />
+          <circle cx="744" cy="324" r="2.6" />
+          <circle cx="702" cy="328" r="2" />
+          <circle cx="536" cy="348" r="2.2" />
+          <circle cx="668" cy="347" r="2.3" />
+        </g>
+
+        <!-- 女孩：李若欣（外层定位与内层呼吸动画分离，确保始终居中） -->
+        <g transform="translate(600, 344) scale(1.22)">
+          <g class="girl-breathe">
+            <g class="held-balloon">
+              <path d="M24,-104 Q48,-152 68,-188" fill="none" stroke="rgba(255, 228, 242, 0.72)" stroke-width="1.35" />
+              <g transform="translate(68, -212)" filter="url(#softGlow)">
+                <path d="M0,22 C-24,6 -32,-12 -20,-24 C-11,-33 0,-25 0,-15 C0,-25 11,-33 20,-24 C32,-12 24,6 0,22 Z" fill="url(#heartBalloonGrad)" />
+                <ellipse cx="-10" cy="-14" rx="5" ry="8" transform="rotate(-24 -10 -14)" fill="rgba(255,255,255,0.58)" />
+                <polygon points="-3,22 3,22 0,27" fill="#d94e88" />
+              </g>
+            </g>
+
+            <g class="dress-sway">
+              <path d="M-12,-112 C-26,-62 -46,-16 -58,14 C-32,20 28,20 52,12 C40,-20 26,-62 14,-112 Z" fill="url(#dressGrad)" />
+              <path d="M-12,-112 C-26,-62 -46,-16 -58,14" fill="none" stroke="url(#rimLight)" stroke-width="2" opacity="0.88" />
+              <path d="M14,-112 C26,-62 40,-20 52,12" fill="none" stroke="url(#rimLight)" stroke-width="1.4" opacity="0.58" />
+              <path d="M-6,-92 C-16,-48 -28,-12 -36,15" fill="none" stroke="rgba(255,198,224,0.2)" stroke-width="1.2" />
+              <path d="M5,-92 C14,-48 22,-14 28,14" fill="none" stroke="rgba(255,198,224,0.16)" stroke-width="1.2" />
+              <path d="M-14,-104 Q-36,-88 -50,-62" fill="none" stroke="rgba(255,188,220,0.62)" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M-12,-102 Q-28,-80 -35,-56" fill="none" stroke="rgba(255,218,236,0.42)" stroke-width="1.6" stroke-linecap="round" />
+            </g>
+
+            <path d="M-16,-142 C-14,-126 -14,-114 -12,-104 L14,-104 C16,-114 17,-126 15,-142 C8,-148 -8,-148 -16,-142 Z" fill="#221036" />
+            <path d="M13,-138 Q26,-122 25,-103" fill="none" stroke="#26133c" stroke-width="7.5" stroke-linecap="round" />
+            <path d="M14,-138 Q26,-122 25,-103" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.78" />
+            <path d="M-15,-138 Q-24,-116 -22,-94" fill="none" stroke="#221036" stroke-width="7" stroke-linecap="round" />
+            <path d="M-16,-138 Q-25,-116 -23,-94" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.82" />
+
+            <path d="M-4,-154 L5,-154 L6,-142 L-5,-142 Z" fill="#2a163f" />
+
+            <g transform="rotate(-10 0 -164)">
+              <ellipse cx="1" cy="-167" rx="15.5" ry="17" fill="#241238" />
+              <path d="M13,-176 C17,-172 18,-168 16,-164 C18,-161 16,-157 11,-154" fill="none" stroke="#ffe0ee" stroke-width="1.7" stroke-linecap="round" opacity="0.9" />
+              <path d="M-13,-174 C-8,-186 8,-186 14,-175" fill="none" stroke="#ffe8f2" stroke-width="2.1" stroke-linecap="round" opacity="0.92" />
+
+              <g class="hair-sway">
+                <path d="M-14,-170 C-22,-150 -24,-118 -34,-86 C-22,-84 -10,-94 -4,-108 C-2,-128 -2,-150 -6,-168 Z" fill="url(#hairGrad)" />
+                <path d="M-14,-170 C-22,-150 -24,-118 -34,-86" fill="none" stroke="url(#rimLight)" stroke-width="1.8" opacity="0.86" />
+              </g>
+              <g class="hair-sway-2">
+                <path d="M-6,-172 C-10,-142 -12,-112 -18,-78 C-4,-82 8,-96 10,-124 C10,-146 6,-164 -2,-172 Z" fill="url(#hairGrad)" />
+                <path d="M-18,-146 Q-32,-124 -42,-104" fill="none" stroke="rgba(255, 212, 232, 0.52)" stroke-width="1.2" stroke-linecap="round" />
+                <path d="M-12,-128 Q-24,-106 -30,-84" fill="none" stroke="rgba(255, 212, 232, 0.4)" stroke-width="1.1" stroke-linecap="round" />
+              </g>
+
+              <g transform="translate(-8, -162) rotate(-14)">
+                <path d="M0,0 C-7,-5 -11,1 -5,4 Z" fill="#ff9ec8" opacity="0.95" />
+                <path d="M0,0 C6,-6 10,0 5,4 Z" fill="#ffb8d6" opacity="0.95" />
+                <circle cx="0" cy="1" r="1.8" fill="#fff0f6" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="name-tag">
+      <span class="dot"></span>
+      <span id="girlStatus">李若欣 · 仰望星海与气球</span>
+    </div>
+
+    <!-- 底部控制按钮 -->
+    <div class="controls">
+      <button class="btn primary" id="startBtn" type="button">🎮 开始小游戏</button>
+      <button class="btn" id="burstBtn" type="button">🎈 放飞浪漫</button>
+      <button class="btn" id="musicBtn" type="button">🎵 音乐盒</button>
+    </div>
+
+    <!-- 开始说明弹窗 -->
+    <div class="modal-backdrop" id="introModal">
+      <div class="modal-card">
+        <span class="modal-badge">FOR 李若欣 · 浪漫气球小游戏</span>
+        <h2 class="modal-title">收集漫天浪漫</h2>
+        <p class="modal-desc">在 45 秒内轻触夜空中升起的气球，集满 100% 心动值，为仰望星空的<b>李若欣</b>点亮专属浪漫烟花！</p>
+        <div class="rules-grid">
+          <div class="rule-item">🎈 浪漫气球<br><b>+5 心动</b></div>
+          <div class="rule-item">💖 爱心气球<br><b>+10 心动</b></div>
+          <div class="rule-item">✨ 星光波波球<br><b>+20 心动 & +3s</b></div>
+          <div class="rule-item">☁️ 调皮小乌云<br><b>别点哦 (-2s)</b></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="confirmStartBtn" type="button">✨ 马上开始</button>
+          <button class="btn" id="closeIntroBtn" type="button">先欣赏夜空</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结算告白弹窗 -->
+    <div class="modal-backdrop" id="resultModal">
+      <div class="modal-card">
+        <span class="modal-badge" id="resultBadge">ROMANTIC COMPLETE</span>
+        <h2 class="modal-title" id="resultTitle">浪漫满格 · 致李若欣</h2>
+        <p class="modal-desc" id="resultMsg">你收集了漫天星光与气球，这一整片夜空的温柔都属于李若欣 ♡</p>
+        <div class="result-stats">
+          <div class="stat-box"><span class="val" id="resScore">0</span><span class="lbl">心动得分</span></div>
+          <div class="stat-box"><span class="val" id="resPop">0</span><span class="lbl">收集气球</span></div>
+          <div class="stat-box"><span class="val" id="resCombo">0</span><span class="lbl">最高连击</span></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="replayBtn" type="button">🎈 再玩一次</button>
+          <button class="btn" id="stayBtn" type="button">留在浪漫夜空</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const skyCanvas = document.getElementById('skyCanvas');
+      const skyCtx = skyCanvas.getContext('2d');
+      const gameCanvas = document.getElementById('gameCanvas');
+      const ctx = gameCanvas.getContext('2d');
+      const scene = document.getElementById('scene');
+
+      const heroText = document.getElementById('heroText');
+      const gameHud = document.getElementById('gameHud');
+      const timeVal = document.getElementById('timeVal');
+      const scoreVal = document.getElementById('scoreVal');
+      const comboPill = document.getElementById('comboPill');
+      const comboVal = document.getElementById('comboVal');
+      const loveFill = document.getElementById('loveFill');
+      const lovePct = document.getElementById('lovePct');
+      const girlStatus = document.getElementById('girlStatus');
+      const girlAuraEl = document.getElementById('girlAuraEl');
+
+      const startBtn = document.getElementById('startBtn');
+      const burstBtn = document.getElementById('burstBtn');
+      const musicBtn = document.getElementById('musicBtn');
+
+      const introModal = document.getElementById('introModal');
+      const confirmStartBtn = document.getElementById('confirmStartBtn');
+      const closeIntroBtn = document.getElementById('closeIntroBtn');
+
+      const resultModal = document.getElementById('resultModal');
+      const resultBadge = document.getElementById('resultBadge');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultMsg = document.getElementById('resultMsg');
+      const resScore = document.getElementById('resScore');
+      const resPop = document.getElementById('resPop');
+      const resCombo = document.getElementById('resCombo');
+      const replayBtn = document.getElementById('replayBtn');
+      const stayBtn = document.getElementById('stayBtn');
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // 游戏状态
+      const TARGET_SCORE = 150; // 100% 心动值所需分数
+      let mode = 'ambient'; // 'ambient' | 'playing'
+      let score = 0;
+      let poppedCount = 0;
+      let combo = 0;
+      let maxCombo = 0;
+      let timeLeft = 45;
+      let timerId = null;
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [skyCanvas, gameCanvas].forEach((c) => {
+          c.width = W * dpr;
+          c.height = H * dpr;
+          c.style.width = W + 'px';
+          c.style.height = H + 'px';
+        });
+        skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initStars();
+      }
+
+      /* ============ 1. 星空与流星 ============ */
+      let stars = [];
+      let shootingStars = [];
+
+      function initStars() {
+        const count = Math.min(180, Math.max(85, Math.floor((W * H) / 7200)));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.72,
+          r: Math.random() * 1.55 + 0.35,
+          alpha: Math.random() * 0.7 + 0.2,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.025 + 0.008,
+          tint: Math.random() > 0.75 ? '#ffd6ec' : (Math.random() > 0.5 ? '#fff3d6' : '#ffffff')
+        }));
+      }
+
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: W * (0.15 + Math.random() * 0.7),
+          y: H * (0.04 + Math.random() * 0.25),
+          vx: (Math.random() > 0.5 ? 1 : -1) * (6 + Math.random() * 4),
+          vy: 2.4 + Math.random() * 2.2,
+          len: 75 + Math.random() * 65,
+          life: 1
+        });
+      }
+
+      function drawSky(t) {
+        skyCtx.clearRect(0, 0, W, H);
+        for (const s of stars) {
+          const a = s.alpha * (0.55 + 0.45 * Math.sin(t * s.speed + s.phase));
+          skyCtx.globalAlpha = a;
+          skyCtx.fillStyle = s.tint;
+          skyCtx.beginPath();
+          skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          skyCtx.fill();
+          if (s.r > 1.35) {
+            skyCtx.globalAlpha = a * 0.35;
+            skyCtx.beginPath();
+            skyCtx.arc(s.x, s.y, s.r * 2.8, 0, Math.PI * 2);
+            skyCtx.fill();
+          }
+        }
+
+        if (Math.random() < 0.006 && shootingStars.length < 2) {
+          spawnShootingStar();
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.x += st.vx;
+          st.y += st.vy;
+          st.life -= 0.018;
+          if (st.life <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+          const mag = Math.hypot(st.vx, st.vy);
+          const tx = st.x - (st.vx / mag) * st.len;
+          const ty = st.y - (st.vy / mag) * st.len;
+          const grad = skyCtx.createLinearGradient(st.x, st.y, tx, ty);
+          grad.addColorStop(0, `rgba(255, 248, 252, ${st.life * 0.95})`);
+          grad.addColorStop(0.4, `rgba(255, 186, 222, ${st.life * 0.45})`);
+          grad.addColorStop(1, 'rgba(255, 186, 222, 0)');
+          skyCtx.globalAlpha = 1;
+          skyCtx.strokeStyle = grad;
+          skyCtx.lineWidth = 1.8;
+          skyCtx.beginPath();
+          skyCtx.moveTo(st.x, st.y);
+          skyCtx.lineTo(tx, ty);
+          skyCtx.stroke();
+        }
+        skyCtx.globalAlpha = 1;
+      }
+
+      /* ============ 2. 气球、调皮云朵、粒子与烟花 ============ */
+      const PALETTES = [
+        { light: '#fff2f7', main: '#ff9ec4', dark: '#d8558c', glow: 'rgba(255, 158, 196, 0.48)' },
+        { light: '#fff7ea', main: '#ffd2a6', dark: '#d88b5a', glow: 'rgba(255, 210, 166, 0.44)' },
+        { light: '#f9f0ff', main: '#d4a6ff', dark: '#8d5ec9', glow: 'rgba(212, 166, 255, 0.45)' },
+        { light: '#fff0f2', main: '#ff829e', dark: '#c93c64', glow: 'rgba(255, 130, 158, 0.48)' },
+        { light: '#ffffff', main: '#ffe6f0', dark: '#cfa4bc', glow: 'rgba(255, 234, 244, 0.42)' },
+        { light: '#fff5e4', main: '#ffbe8a', dark: '#cf7452', glow: 'rgba(255, 190, 138, 0.44)' }
+      ];
+
+      const WISHES = [
+        '李若欣，满天浪漫都给你',
+        '星河滚烫，你是人间理想',
+        '愿所有温柔如期而至 ♡',
+        '这一刻，浪漫为你停留',
+        '晚风轻柔，气球与星光皆你',
+        '李若欣 ♡ 永远被爱包围',
+        '把漫天心动都放飞给你'
+      ];
+
+      let balloons = [];
+      let sparkles = [];
+      let ripples = [];
+
+      function createBalloon(opts = {}) {
+        const isPlaying = mode === 'playing';
+        const layer = opts.layer ?? (isPlaying ? (0.45 + Math.random() * 0.55) : Math.random());
+        const scale = 0.5 + layer * 0.85;
+        const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+
+        let kind = opts.kind;
+        if (!kind) {
+          const rnd = Math.random();
+          if (isPlaying && rnd < 0.12) kind = 'cloud';
+          else if (rnd < 0.24) kind = 'bobo';
+          else if (rnd < 0.56) kind = 'heart';
+          else kind = 'normal';
+        }
+
+        const baseR = kind === 'bobo' ? 25 : (kind === 'cloud' ? 24 : 20);
+        const radius = (baseR + Math.random() * 10) * scale;
+        const speedBoost = isPlaying ? 1.55 : 1;
+
+        return {
+          x: opts.x ?? (radius + Math.random() * (W - radius * 2)),
+          y: opts.y ?? (H + radius * 2 + Math.random() * (isPlaying ? 180 : H * 0.45)),
+          r: radius,
+          scale,
+          layer,
+          palette,
+          kind, // 'normal' | 'heart' | 'bobo' | 'cloud'
+          vy: (0.45 + layer * 0.65) * (0.85 + Math.random() * 0.4) * speedBoost,
+          swayAmp: (0.35 + Math.random() * 0.75) * scale,
+          swaySpeed: 0.01 + Math.random() * 0.012,
+          phase: Math.random() * Math.PI * 2,
+          stringLen: radius * (2.1 + Math.random() * 0.9),
+          opacity: kind === 'cloud' ? 0.92 : (0.66 + layer * 0.34),
+          drawX: 0,
+          drawY: 0
+        };
+      }
+
+      function initBalloons(countOverride) {
+        const baseCount = countOverride ?? Math.min(36, Math.max(22, Math.floor(W / 32)));
+        balloons = [];
+        for (let i = 0; i < baseCount; i++) {
+          balloons.push(createBalloon({
+            y: mode === 'playing' ? (H * 0.35 + Math.random() * H * 0.9) : (Math.random() * H * 1.08),
+            kind: mode === 'playing' && i < 3 ? 'heart' : undefined
+          }));
+        }
+        balloons.sort((a, b) => a.layer - b.layer);
+      }
+
+      function spawnSparkles(x, y, count = 16, colors = ['#ffe6f2', '#ffd8a8', '#ff9ec8']) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.8 + Math.random() * 3.2;
+          sparkles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            r: 1.4 + Math.random() * 2.4,
+            life: 1,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function spawnFirework(x, y) {
+        const colors = ['#ff9ec8', '#ffd8a8', '#e0b3ff', '#fff0f6', '#ff85a8'];
+        spawnSparkles(x, y, 36, colors);
+        ripples.push({ x, y, r: 8, maxR: 110, life: 1, color: 'rgba(255, 204, 230, 0.7)' });
+      }
+
+      function launchCelebrationFireworks() {
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            const fx = W * (0.18 + Math.random() * 0.64);
+            const fy = H * (0.14 + Math.random() * 0.36);
+            spawnFirework(fx, fy);
+            playChime(523.25 * (1 + (i % 3) * 0.25), 0.1);
+          }, i * 320);
+        }
+      }
+
+      function showPopText(x, y, text, extraClass = '') {
+        const el = document.createElement('div');
+        el.className = 'floating-pop ' + extraClass;
+        el.textContent = text;
+        const safeX = Math.max(84, Math.min(W - 84, x));
+        const safeY = Math.max(80, Math.min(H - 110, y));
+        el.style.left = safeX + 'px';
+        el.style.top = safeY + 'px';
+        scene.appendChild(el);
+        setTimeout(() => el.remove(), extraClass.includes('wish') ? 2600 : 1650);
+      }
+
+      function releaseCluster(x, y, count = 6, withWish = true) {
+        for (let i = 0; i < count; i++) {
+          const b = createBalloon({
+            x: x + (Math.random() - 0.5) * 70,
+            y: y + (Math.random() - 0.5) * 45,
+            layer: 0.5 + Math.random() * 0.5,
+            kind: Math.random() < 0.55 ? 'heart' : 'normal'
+          });
+          b.vy *= 1.25;
+          balloons.push(b);
+        }
+        if (balloons.length > 68) balloons.splice(0, balloons.length - 68);
+        balloons.sort((a, b) => a.layer - b.layer);
+        spawnSparkles(x, y, 16);
+        if (withWish) showPopText(x, y - 18, WISHES[Math.floor(Math.random() * WISHES.length)], 'wish');
+      }
+
+      function drawHeartPath(c, r) {
+        c.beginPath();
+        c.moveTo(0, r * 0.92);
+        c.bezierCurveTo(-r * 1.22, r * 0.25, -r * 1.28, -r * 0.72, -r * 0.58, -r * 0.96);
+        c.bezierCurveTo(-r * 0.16, -r * 1.1, 0, -r * 0.62, 0, -r * 0.42);
+        c.bezierCurveTo(0, -r * 0.62, r * 0.16, -r * 1.1, r * 0.58, -r * 0.96);
+        c.bezierCurveTo(r * 1.28, -r * 0.72, r * 1.22, r * 0.25, 0, r * 0.92);
+        c.closePath();
+      }
+
+      function drawBalloon(b, t) {
+        const swayX = Math.sin(t * b.swaySpeed + b.phase) * b.swayAmp * 16;
+        const tilt = Math.cos(t * b.swaySpeed + b.phase) * 0.08;
+        const x = b.x + swayX;
+        const y = b.y;
+        b.drawX = x;
+        b.drawY = y;
+        const r = b.r;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+        ctx.globalAlpha = b.opacity;
+
+        if (b.kind === 'cloud') {
+          // 调皮小乌云
+          const grad = ctx.createRadialGradient(-r * 0.2, -r * 0.3, r * 0.1, 0, 0, r * 1.3);
+          grad.addColorStop(0, '#8d9bc9');
+          grad.addColorStop(0.55, '#4b5582');
+          grad.addColorStop(1, '#262b4d');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(-r * 0.45, r * 0.1, r * 0.55, 0, Math.PI * 2);
+          ctx.arc(0, -r * 0.15, r * 0.7, 0, Math.PI * 2);
+          ctx.arc(r * 0.52, r * 0.1, r * 0.52, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 小表情
+          ctx.fillStyle = '#e4ecff';
+          ctx.beginPath();
+          ctx.arc(-r * 0.22, 0, 2.2 * b.scale, 0, Math.PI * 2);
+          ctx.arc(r * 0.22, 0, 2.2 * b.scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#e4ecff';
+          ctx.lineWidth = 1.6 * b.scale;
+          ctx.beginPath();
+          ctx.arc(0, r * 0.22, r * 0.18, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+
+          ctx.restore();
+          return;
+        }
+
+        // 漂浮丝带
+        const ribbonWave = Math.sin(t * b.swaySpeed * 1.4 + b.phase) * 7 * b.scale;
+        const startY = b.kind === 'heart' ? r * 0.94 : r * 1.16;
+        ctx.beginPath();
+        ctx.moveTo(0, startY);
+        ctx.bezierCurveTo(
+          ribbonWave, startY + b.stringLen * 0.35,
+          -ribbonWave * 0.9, startY + b.stringLen * 0.7,
+          ribbonWave * 0.4, startY + b.stringLen
+        );
+        ctx.strokeStyle = 'rgba(255, 226, 240, 0.38)';
+        ctx.lineWidth = Math.max(0.85, 1.15 * b.scale);
+        ctx.stroke();
+
+        // 柔和发光外晕
+        const glowGrad = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.9);
+        glowGrad.addColorStop(0, b.kind === 'bobo' ? 'rgba(255, 232, 184, 0.55)' : b.palette.glow);
+        glowGrad.addColorStop(1, 'rgba(255, 160, 200, 0)');
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (b.kind === 'heart') {
+          const grad = ctx.createRadialGradient(-r * 0.32, -r * 0.35, r * 0.1, 0, 0, r * 1.25);
+          grad.addColorStop(0, b.palette.light);
+          grad.addColorStop(0.42, b.palette.main);
+          grad.addColorStop(1, b.palette.dark);
+          drawHeartPath(ctx, r);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.save();
+          ctx.rotate(-0.42);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.42, -r * 0.44, r * 0.16, r * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = b.palette.dark;
+          ctx.beginPath();
+          ctx.moveTo(-2.2 * b.scale, r * 0.9);
+          ctx.lineTo(2.2 * b.scale, r * 0.9);
+          ctx.lineTo(0, r * 1.06);
+          ctx.closePath();
+          ctx.fill();
+        } else if (b.kind === 'bobo') {
+          const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.15);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
+          grad.addColorStop(0.65, 'rgba(255, 224, 188, 0.2)');
+          grad.addColorStop(1, 'rgba(255, 196, 232, 0.56)');
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.98, r * 1.05, 0, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 242, 220, 0.78)';
+          ctx.lineWidth = 1.3 * b.scale;
+          ctx.stroke();
+
+          ctx.fillStyle = '#fff3cf';
+          for (let k = 0; k < 6; k++) {
+            const ang = (k / 6) * Math.PI * 2 + b.phase + t * 0.015;
+            const lx = Math.cos(ang) * r * 0.56;
+            const ly = Math.sin(ang) * r * 0.58;
+            ctx.beginPath();
+            ctx.arc(lx, ly, 1.8 * b.scale, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.36, -r * 0.38, r * 0.16, r * 0.3, -0.45, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const grad = ctx.createRadialGradient(-r * 0.32, -r * 0.38, r * 0.08, 0, 0, r * 1.25);
+          grad.addColorStop(0, b.palette.light);
+          grad.addColorStop(0.45, b.palette.main);
+          grad.addColorStop(1, b.palette.dark);
+          ctx.beginPath();
+          ctx.moveTo(0, r * 1.15);
+          ctx.bezierCurveTo(-r * 1.08, r * 0.72, -r * 1.04, -r * 1.04, 0, -r * 1.04);
+          ctx.bezierCurveTo(r * 1.04, -r * 1.04, r * 1.08, r * 0.72, 0, r * 1.15);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.16, r * 0.34, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = b.palette.dark;
+          ctx.beginPath();
+          ctx.moveTo(-2.5 * b.scale, r * 1.12);
+          ctx.lineTo(2.5 * b.scale, r * 1.12);
+          ctx.lineTo(0, r * 1.26);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawGameLayer(t) {
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < balloons.length; i++) {
+          const b = balloons[i];
+          b.y -= b.vy;
+          drawBalloon(b, t);
+
+          if (b.y + b.r * 2 + b.stringLen < -40) {
+            balloons[i] = createBalloon({ y: H + b.r * 2 + Math.random() * 120 });
+          }
+        }
+
+        // 扩散波纹
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += (rp.maxR - rp.r) * 0.1;
+          rp.life -= 0.025;
+          if (rp.life <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = rp.life;
+          ctx.strokeStyle = rp.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 星光粒子
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const p = sparkles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.025;
+          p.life -= 0.02;
+          if (p.life <= 0) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* ============ 3. Web Audio 音乐盒与互动音效 ============ */
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+      let noteIdx = 0;
+
+      const MELODY = [
+        523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33,
+        523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0,
+        659.25, 783.99, 1046.5, 987.77, 880.0, 783.99, 659.25, 783.99,
+        587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 523.25, 0
+      ];
+
+      function ensureAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AC) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playChime(freq, volume = 0.08, duration = 1.2) {
+        if (!audioCtx || !freq) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const g2 = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        g2.gain.setValueAtTime(0.08, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + duration + 0.05);
+        osc2.stop(now + duration + 0.05);
+      }
+
+      function playPopSound(kind, comboNum) {
+        ensureAudio();
+        if (!audioCtx) return;
+        if (kind === 'cloud') {
+          playChime(220, 0.09, 0.45);
+          return;
+        }
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+        const base = scale[Math.min(comboNum, scale.length - 1)];
+        playChime(base, 0.11, 0.75);
+        if (kind === 'bobo') {
+          setTimeout(() => playChime(base * 1.25, 0.09, 0.9), 70);
+          setTimeout(() => playChime(base * 1.5, 0.09, 1.0), 140);
+        }
+      }
+
+      function toggleMusic() {
+        ensureAudio();
+        if (!musicPlaying) {
+          musicPlaying = true;
+          musicBtn.textContent = '🔊 暂停音乐';
+          playChime(MELODY[noteIdx % MELODY.length], 0.075, 1.4);
+          noteIdx++;
+          musicTimer = setInterval(() => {
+            playChime(MELODY[noteIdx % MELODY.length], 0.075, 1.4);
+            noteIdx++;
+          }, 520);
+        } else {
+          musicPlaying = false;
+          musicBtn.textContent = '🎵 音乐盒';
+          clearInterval(musicTimer);
+          musicTimer = null;
+        }
+      }
+
+      /* ============ 4. 小游戏核心逻辑 ============ */
+      function updateHud() {
+        timeVal.textContent = Math.max(0, timeLeft);
+        scoreVal.textContent = score;
+        const pct = Math.min(100, Math.round((score / TARGET_SCORE) * 100));
+        loveFill.style.width = pct + '%';
+        lovePct.textContent = pct + '%';
+
+        // 随着心动值提升，李若欣身边的光晕更加温暖明亮
+        const auraScale = 1 + (pct / 100) * 0.45;
+        girlAuraEl.setAttribute('rx', String(145 * auraScale));
+        girlAuraEl.setAttribute('ry', String(135 * auraScale));
+
+        if (combo >= 2) {
+          comboVal.textContent = 'x' + combo;
+          comboPill.classList.add('active');
+        } else {
+          comboPill.classList.remove('active');
+        }
+      }
+
+      function startGame() {
+        ensureAudio();
+        introModal.classList.remove('open');
+        resultModal.classList.remove('open');
+
+        mode = 'playing';
+        score = 0;
+        poppedCount = 0;
+        combo = 0;
+        maxCombo = 0;
+        timeLeft = 45;
+
+        heroText.classList.add('compact');
+        gameHud.classList.add('visible');
+        startBtn.textContent = '🔄 重新开始';
+        girlStatus.textContent = '李若欣 · 正在接收你的浪漫';
+
+        initBalloons(26);
+        updateHud();
+
+        clearInterval(timerId);
+        timerId = setInterval(() => {
+          timeLeft--;
+          updateHud();
+          if (timeLeft <= 0) {
+            finishGame(false);
+          }
+        }, 1000);
+      }
+
+      function finishGame(reachedFull) {
+        clearInterval(timerId);
+        timerId = null;
+        mode = 'ambient';
+
+        heroText.classList.remove('compact');
+        gameHud.classList.remove('visible');
+        startBtn.textContent = '🎮 再玩一次';
+        girlStatus.textContent = '李若欣 · 仰望星海与气球';
+
+        resScore.textContent = score;
+        resPop.textContent = poppedCount;
+        resCombo.textContent = maxCombo;
+
+        if (reachedFull) {
+          resultBadge.textContent = '💖 满格心动达成 · 专属烟花已点亮';
+          resultTitle.textContent = '满天浪漫 · 献给李若欣';
+          resultMsg.textContent = '心动值已达 100%！漫天烟花与星河都为你绽放，愿李若欣永远被温柔与浪漫包围 ♡';
+        } else if (score >= 90) {
+          resultBadge.textContent = '✨ 浪漫造梦师';
+          resultTitle.textContent = '星光与气球 · 致李若欣';
+          resultMsg.textContent = '你为李若欣收集了满满一整片夜空的温柔，差一点点就点亮满格心动啦 ♡';
+        } else {
+          resultBadge.textContent = '🎈 晚风与气球';
+          resultTitle.textContent = '温柔夜色 · 致李若欣';
+          resultMsg.textContent = '每一颗升起的气球，都藏着送给李若欣的小小心意，再来收集更多浪漫吧 ♡';
+        }
+
+        launchCelebrationFireworks();
+        setTimeout(() => resultModal.classList.add('open'), 650);
+      }
+
+      function handlePointerDown(e) {
+        const rect = gameCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        if (mode === 'ambient') {
+          ensureAudio();
+          playChime(659.25 + Math.random() * 220, 0.07, 0.8);
+          releaseCluster(px, py, 5, true);
+          return;
+        }
+
+        // 游戏模式：从最前面（最上层）的气球开始命中检测
+        let hitIdx = -1;
+        for (let i = balloons.length - 1; i >= 0; i--) {
+          const b = balloons[i];
+          const hitRadius = b.r * 1.42; // 触控宽容度更舒适
+          const dist = Math.hypot(px - b.drawX, py - b.drawY);
+          if (dist <= hitRadius) {
+            hitIdx = i;
+            break;
+          }
+        }
+
+        if (hitIdx === -1) {
+          // 点空轻微涟漪
+          ripples.push({ x: px, y: py, r: 4, maxR: 34, life: 0.7, color: 'rgba(255, 224, 240, 0.45)' });
+          return;
+        }
+
+        const b = balloons[hitIdx];
+        balloons.splice(hitIdx, 1);
+        balloons.push(createBalloon({ y: H + 40 + Math.random() * 80 }));
+        balloons.sort((a, b2) => a.layer - b2.layer);
+
+        if (b.kind === 'cloud') {
+          combo = 0;
+          timeLeft = Math.max(0, timeLeft - 2);
+          playPopSound('cloud', 0);
+          spawnSparkles(b.drawX, b.drawY, 12, ['#9fb2e8', '#c8d6ff']);
+          showPopText(b.drawX, b.drawY - 10, '☁️ 小乌云 -2s', 'warn');
+          updateHud();
+          if (timeLeft <= 0) finishGame(false);
+          return;
+        }
+
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        poppedCount++;
+
+        const bonus = combo >= 5 ? 3 : (combo >= 3 ? 2 : 0);
+        let gained = 5 + bonus;
+        let label = `+${gained}`;
+
+        if (b.kind === 'heart') {
+          gained = 10 + bonus;
+          label = `💖 +${gained}`;
+        } else if (b.kind === 'bobo') {
+          gained = 20 + bonus;
+          timeLeft += 3;
+          label = `✨ +${gained}  +3s`;
+          ripples.push({ x: b.drawX, y: b.drawY, r: 10, maxR: 120, life: 1, color: 'rgba(255, 232, 184, 0.85)' });
+        }
+
+        score += gained;
+        playPopSound(b.kind, combo);
+        spawnSparkles(b.drawX, b.drawY, b.kind === 'bobo' ? 28 : 16, [b.palette.light, b.palette.main, '#ffe5b8']);
+        ripples.push({ x: b.drawX, y: b.drawY, r: 8, maxR: 54, life: 0.9, color: b.palette.glow });
+        showPopText(b.drawX, b.drawY - 12, label);
+
+        if (poppedCount % 4 === 0 || b.kind === 'bobo') {
+          showPopText(b.drawX, b.drawY - 40, WISHES[Math.floor(Math.random() * WISHES.length)], 'wish');
+        }
+
+        updateHud();
+
+        if (score >= TARGET_SCORE) {
+          finishGame(true);
+        }
+      }
+
+      /* ============ 5. 按钮事件绑定 ============ */
+      gameCanvas.addEventListener('pointerdown', handlePointerDown);
+
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (mode === 'playing') {
+          startGame();
+        } else {
+          introModal.classList.add('open');
+        }
+      });
+
+      confirmStartBtn.addEventListener('click', startGame);
+      closeIntroBtn.addEventListener('click', () => introModal.classList.remove('open'));
+      replayBtn.addEventListener('click', startGame);
+      stayBtn.addEventListener('click', () => resultModal.classList.remove('open'));
+
+      burstBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ensureAudio();
+        playChime(783.99, 0.08, 0.9);
+        for (let i = 0; i < 3; i++) {
+          setTimeout(() => {
+            releaseCluster(W * (0.22 + i * 0.28), H * (0.62 - i * 0.05), 6, i === 1);
+          }, i * 180);
+        }
+      });
+
+      musicBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMusic();
+      });
+
+      /* ============ 6. 动画主循环 ============ */
+      let frame = 0;
+      function animate() {
+        frame++;
+        drawSky(frame);
+        drawGameLayer(frame);
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      initBalloons();
+      animate();
+    })();
+  </script>
+</body>
+</html>
